@@ -1,0 +1,180 @@
+---
+layout: default
+title: Database Administration
+parent: Administration
+nav_order: 6
+---
+
+# Database Administration & H2 2.x Migration Guide
+
+This guide covers database operations for administrators running their own Data Foundry instance, including the offline migration from **H2 1.4.x (`data/play.mv.db`)** to **H2 2.x (`data/datafoundry.mv.db`)**, live backups, compaction, dataset schema maintenance, and disaster recovery.
+
+---
+
+## 1. Upgrading from H2 1.4.x to H2 2.x (Offline Migration)
+
+Starting with Data Foundry `v0.9.41` (upgrading from `v0.9.40` or earlier):
+1. The embedded H2 database engine has been upgraded from **H2 1.4.199** to **H2 2.5.252**.
+2. The default file-based database path has changed from `./data/play` (`data/play.mv.db`) to **`./data/datafoundry`** (`data/datafoundry.mv.db`).
+
+Because H2 2.x introduces a new MVStore storage format (`format:2`), **H2 2.x cannot directly open `.mv.db` files created by H2 1.4.x**. Keeping the legacy H2 1.4 file at `data/play.mv.db` and migrating into `data/datafoundry.mv.db` ensures your original H2 1.4 file is never overwritten in place and prevents accidental corruption.
+
+> **Startup Safety Guard:** If Data Foundry boots onto an empty `data/datafoundry.mv.db` while `data/play.mv.db` exists on disk, Data Foundry logs a prominent `ERROR` warning on startup reminding you to stop the server and run `./tools/migrate_h2.sh`.
+
+### Pre-Upgrade Checklist
+1. **Trigger a Live Backup (Optional but Recommended)**: While your pre-upgrade instance is still running, visit `/admin/database` and click **Make a database backup**, or make a cold copy of `./data/play.mv.db`.
+2. **Stop the Data Foundry Server**: Ensure the application is completely stopped and no `.lock.db` file (`./data/play.lock.db`) is present.
+3. **Run the Offline Migration Script**: Convert `./data/play.mv.db` (H2 1.4) into `./data/datafoundry.mv.db` (H2 2.x).
+4. **Update `conf/application.conf`**: Point `db.default.url` to `./data/datafoundry` with `;MODE=MySQL;NON_KEYWORDS=END`:
+   ```hocon
+   db.default.url="jdbc:h2:./data/datafoundry;MODE=MySQL;NON_KEYWORDS=END"
+   ```
+
+---
+
+### Option A: Automated Migration Using `tools/migrate_h2.sh` (Recommended)
+
+Data Foundry includes a self-contained migration script at `tools/migrate_h2.sh` that defaults to reading `./data/play.mv.db` and creating `./data/datafoundry.mv.db`:
+
+```bash
+chmod +x tools/migrate_h2.sh
+./tools/migrate_h2.sh
+```
+
+Or specify explicit source and target database prefixes (and optional `--user` / `--password` credentials):
+
+```bash
+./tools/migrate_h2.sh data/play data/datafoundry
+# With custom paths and credentials:
+./tools/migrate_h2.sh /var/df/data/play /var/df/data/datafoundry --user myuser --password mypass
+```
+
+#### What `tools/migrate_h2.sh` Does Automatically
+1. **Lock & Format Detection**: Verifies that no running process holds `play.mv.db` or `datafoundry.mv.db` open, and checks whether `data/datafoundry.mv.db` already exists in H2 2.x format (making the script safe and idempotent).
+2. **JAR Resolution**: Locates `h2-1.4.199.jar` and `h2-2.5.252.jar` from your local Coursier/Ivy/Maven cache, or automatically downloads them from Maven Central into `tools/.h2-migration-jars/`.
+3. **Non-Destructive Backup**: Leaves `data/play.mv.db` completely untouched and also stores a timestamped copy at `data/backups/play.mv.db.bak.<YYYYMMDD_HHMMSS>`.
+4. **H2 1.4 SQL Export**: Runs `org.h2.tools.Script` with H2 `1.4.199` to export all sequences, tables, LOB streams, and rows from `data/play.mv.db`.
+5. **Legacy LOB DDL Patching**: Automatically rewrites H2 1.4's non-standard `CREATE PRIMARY KEY SYSTEM_LOB_STREAM_PRIMARY_KEY ON SYSTEM_LOB_STREAM(ID, PART);` statement into standard SQL `ALTER TABLE SYSTEM_LOB_STREAM ADD CONSTRAINT SYSTEM_LOB_STREAM_PRIMARY_KEY PRIMARY KEY(ID, PART);` required by H2 2.x.
+6. **Clean H2 2.x Import & Compaction**: Imports the dump into a temporary H2 `2.5.252` database with `;MODE=MySQL;NON_KEYWORDS=END`, verifies table counts and `PLAY_EVOLUTIONS` state (`applied`), compacts the store (`SHUTDOWN COMPACT`), and atomically moves the result to `data/datafoundry.mv.db`.
+
+---
+
+### Option B: Manual Step-by-Step Migration
+
+If you prefer to run each step manually:
+
+```bash
+# 1. Back up the existing H2 1.4 database file
+cp -p data/play.mv.db data/play.mv.db.v1.bak
+
+# 2. Export to SQL using H2 1.4.199
+java -cp h2-1.4.199.jar org.h2.tools.Script \
+  -url "jdbc:h2:./data/play" \
+  -script dump_v1.sql
+
+# 3. Patch legacy SYSTEM_LOB_STREAM primary key syntax in the dump
+sed 's/CREATE PRIMARY KEY SYSTEM_LOB_STREAM_PRIMARY_KEY ON SYSTEM_LOB_STREAM(ID, PART);/ALTER TABLE SYSTEM_LOB_STREAM ADD CONSTRAINT SYSTEM_LOB_STREAM_PRIMARY_KEY PRIMARY KEY(ID, PART);/g' \
+  dump_v1.sql > dump_v2_patched.sql
+
+# 4. Import into the new H2 2.5.252 database file (data/datafoundry.mv.db)
+java -cp h2-2.5.252.jar org.h2.tools.RunScript \
+  -url "jdbc:h2:./data/datafoundry;MODE=MySQL;NON_KEYWORDS=END" \
+  -script dump_v2_patched.sql
+
+# 5. Clean up temporary SQL dumps once verified
+rm -f dump_v1.sql dump_v2_patched.sql
+```
+
+---
+
+### Option C: Upgrading a Standalone H2 TCP Server (`h2.service`)
+
+Many production Linux deployments run H2 as a separate `systemd` service (`/etc/systemd/system/h2.service`, see `examples/DF_Linux_services/h2.service` and `tools/services/h2.service`) using a standalone H2 JAR file in `/home/data/scripts/database/`.
+
+Because the standalone H2 server runs its own JAR outside Data Foundry, **you must update the standalone server's JAR from `com.h2database.h2-1.4.199.jar` to `com.h2database.h2-2.5.252.jar`** at the same time that you migrate the database file:
+
+#### Step-by-Step Standalone Server Upgrade
+
+1. **Stop Both `foundry.service` and `h2.service`**:
+   ```bash
+   sudo systemctl stop foundry.service
+   sudo systemctl stop h2.service
+   ```
+2. **Install the New `com.h2database.h2-2.5.252.jar` Alongside the Old 1.4.199 JAR**:
+   Keep `com.h2database.h2-1.4.199.jar` in `/home/data/scripts/database/` (as `tools/migrate_h2.sh` uses it to export the legacy database) and place `com.h2database.h2-2.5.252.jar` next to it:
+   ```bash
+   # Copy from the unpacked Data Foundry distribution's lib/ directory:
+   cp /home/data/foundry/current/lib/com.h2database.h2-2.5.252.jar /home/data/scripts/database/
+
+   # Or download directly from Maven Central:
+   curl -fsSL -o /home/data/scripts/database/com.h2database.h2-2.5.252.jar \
+     https://repo1.maven.org/maven2/com/h2database/h2/2.5.252/h2-2.5.252.jar
+   ```
+3. **Run the Offline Database Migration (`play.mv.db` $\rightarrow$ `datafoundry.mv.db`)**:
+   `tools/migrate_h2.sh` automatically detects both `com.h2database.h2-1.4.199.jar` and `com.h2database.h2-2.5.252.jar` in `/home/data/scripts/database/`:
+   ```bash
+   ./tools/migrate_h2.sh /home/data/foundry/data/play /home/data/foundry/data/datafoundry
+   ```
+4. **Update `/etc/systemd/system/h2.service` to Use `com.h2database.h2-2.5.252.jar`**:
+   Edit `/etc/systemd/system/h2.service` so **both** `ExecStart` and `ExecStop` reference `com.h2database.h2-2.5.252.jar`:
+   ```ini
+   ExecStart=/opt/graalvm/graalvm-21.2.0-java11/bin/java -Xms256m -Xmx1000m -Xss16m -cp /home/data/scripts/database/com.h2database.h2-2.5.252.jar org.h2.tools.Server -baseDir /home/data/foundry/data -tcp -ifNotExists
+   ExecStop=/opt/graalvm/graalvm-21.2.0-java11/bin/java -cp /home/data/scripts/database/com.h2database.h2-2.5.252.jar org.h2.tools.Server -tcpShutdown tcp://localhost
+   ```
+   *(Adjust the Java binary path to match your server's JDK/GraalVM installation.)*
+5. **Update `db.default.url` in `/home/data/foundry/conf/application.conf`**:
+   Point the TCP connection string to the new `datafoundry` database with the H2 2.x compatibility parameters:
+   ```hocon
+   # When h2.service runs with -baseDir /home/data/foundry/data:
+   db.default.url="jdbc:h2:tcp://localhost/datafoundry;MODE=MySQL;NON_KEYWORDS=END"
+   db.default.driver=org.h2.Driver
+   ```
+6. **Reload `systemd` and Start Both Services**:
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl start h2.service
+   sudo systemctl start foundry.service
+   ```
+   Verify startup logs with `journalctl -u h2 -n 50` and `journalctl -u foundry -n 50`.
+
+---
+
+## 2. Admin Portal Database Tools (`/admin/database`)
+
+Authenticated administrators can access built-in maintenance operations at:
+
+`{{ site.external_base_urls.datafoundryurl }}/admin/database`
+
+{% include df-link.html text="Go to Admin Database Tools" path="/admin/database" %}
+
+### Live Database Backup (`BACKUP TO`)
+* **Scheduled Nightly Run**: Every night at `01:01:01` (server local time), `DatabaseBackupService` automatically creates a hot zip backup named `<YYYYMMDD>_db.zip` in the application working directory using H2's online `BACKUP TO` command.
+* **On-Demand Admin Backup**: Clicking **Make a database backup** in the Admin Portal immediately triggers an online backup named `<YYYYMMDD_HHmm>_admin_db.zip` without interrupting active users.
+
+### Database Shutdown Compact (`SHUTDOWN COMPACT`)
+* Clicking **Compact Database** executes `SHUTDOWN COMPACT;`, which flushes the MVStore transaction log, rewrites and defragments the `datafoundry.mv.db` file on disk to reclaim free space, and reopens the connection pool on the next request.
+* **Caution**: Never run `SHUTDOWN COMPACT` if your instance is configured in **In-Memory Mode** (`jdbc:h2:mem:...`), as shutting down an in-memory database drops its contents.
+
+### Dataset Schema Migration
+* Clicking **Migrate Dataset Schemas** iterates through all registered datasets and ensures dynamic `DS_*` tables have up-to-date column widths (`TEXT`) and performance indexes (`_ts_idx`, `_fn_idx`, `_pid_ts_idx`).
+
+---
+
+## 3. Disaster Recovery & Restoring Backups
+
+### Restoring an H2 2.x Backup Zip (`YYYYMMDD_db.zip`)
+1. Stop the Data Foundry server.
+2. Move or back up the existing `./data/datafoundry.mv.db` file.
+3. Extract the `.mv.db` file from the backup zip into `./data/`:
+   ```bash
+   unzip 20261128_db.zip -d ./data/
+   ```
+   *(Or use `java -cp h2-2.5.252.jar org.h2.tools.Restore -file 20261128_db.zip -dir ./data -db datafoundry`)*
+4. Start the Data Foundry server.
+
+### Restoring a Legacy Pre-Upgrade (H2 1.4) Backup Zip on H2 2.x
+Because H2's `BACKUP TO` command archives the raw binary `.mv.db` file, any `<YYYYMMDD>_db.zip` created **before** upgrading to H2 2.x contains an H2 1.4 (`format:1`) `play.mv.db` file.
+
+1. Extract the legacy backup zip into `./data/` (producing `data/play.mv.db`).
+2. Remove or move aside any existing `data/datafoundry.mv.db`, then run `./tools/migrate_h2.sh data/play data/datafoundry` to convert the restored H2 1.4 file into `data/datafoundry.mv.db` before starting Data Foundry.
+3. **Best Practice**: Immediately after upgrading your instance to H2 2.x, trigger a fresh backup via `/admin/database` so your latest recovery archive contains `datafoundry.mv.db` in native H2 2.x format.

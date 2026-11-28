@@ -51,3 +51,4 @@ The Admin Portal consists of several dashboards for specialized tasks:
 - **[Project Archival]({% link _Setup/Administrators/ProjectsArchival.md %})**: Handle end-of-life projects.
 - **[API Settings]({% link _Setup/Administrators/APISettings.md %})**: Manage AI API keys and token distribution.
 - **[Project Templates]({% link _Setup/Administrators/ProjectTemplates.md %})**: Configure global project templates.
+- **[Database Administration]({% link _Setup/Administrators/DatabaseAdministration.md %})**: Database engine management, H2 2.x migration, live backups, and compaction.
