@@ -35,9 +35,10 @@ Because H2 2.x introduces a new MVStore storage format (`format:2`), **H2 2.x ca
 
 ### Option A: Automated Migration Using `tools/h2-migration/migrate_h2.sh` (Recommended)
 
-Data Foundry includes a self-contained migration script at `tools/h2-migration/migrate_h2.sh` (see `tools/h2-migration/README.md`) that defaults to reading `./data/play.mv.db` and creating `./data/datafoundry.mv.db`. If you are running from a packaged release without the repository `tools/` directory, you can also download the script directly:
+Data Foundry includes a self-contained migration script at `tools/h2-migration/migrate_h2.sh` (see `tools/h2-migration/README.md`) that defaults to reading `./data/play.mv.db` and creating `./data/datafoundry.mv.db`. If you are running from a packaged release without the repository `tools/` directory, you can also download the script (and optional container `Dockerfile`) directly:
 
 [Download migrate_h2.sh]({% link assets/files/h2-migration/migrate_h2.sh %}){: .btn .btn-green download="migrate_h2.sh"}
+[Download Dockerfile]({% link assets/files/h2-migration/Dockerfile %}){: .btn .btn-outline download="Dockerfile"}
 
 ```bash
 chmod +x tools/h2-migration/migrate_h2.sh
@@ -53,6 +54,55 @@ Or specify explicit source and target database prefixes, credentials (`--user` /
 # Override JVM heap/stack sizing for very large databases:
 JAVA_OPTS="-Xms512m -Xmx4096m -Xss16m" ./tools/h2-migration/migrate_h2.sh /home/data/foundry/data/play /home/data/foundry/data/datafoundry
 ```
+
+#### Containerized Migration (Docker / Podman — No Host Java Required)
+
+If Java is not installed on the server, you can run `migrate_h2.sh` inside a container using `tools/h2-migration/Dockerfile` (which bundles Java 25 JRE and pre-caches both `h2-1.4.199.jar` and `h2-2.5.252.jar` for offline use).
+
+> **Mount the directory containing your `.mv.db` file** (not only the single `.mv.db` file) so the container can write the migrated `datafoundry.mv.db` file and `backups/` directory back to the host.
+
+1. **Build the migration image** (from the repository root, or from a folder containing both `migrate_h2.sh` and `Dockerfile`):
+   ```bash
+   # Using Docker
+   docker build -t datafoundry-h2-migration tools/h2-migration
+
+   # Using Podman
+   podman build -t datafoundry-h2-migration tools/h2-migration
+   ```
+2. **Run with Docker:**
+   ```bash
+   # Mount your data directory containing play.mv.db to /app/data (defaults: data/play -> data/datafoundry)
+   docker run --rm \
+     --user "$(id -u):$(id -g)" \
+     -v /home/data/foundry/data:/app/data \
+     datafoundry-h2-migration
+
+   # Or mount to /data and pass explicit source/target prefixes, JAVA_OPTS, and credentials
+   docker run --rm \
+     --user "$(id -u):$(id -g)" \
+     -e JAVA_OPTS="-Xms512m -Xmx4096m -Xss16m" \
+     -v /var/df/data:/data \
+     datafoundry-h2-migration /data/play /data/datafoundry --user myuser --password mypass
+   ```
+3. **Run with Podman (rootless):**
+   Use `--userns=keep-id` (or omit `--user`) so the container can write to the mounted directory while keeping your host file ownership:
+   ```bash
+   # Mount your data directory containing play.mv.db to /app/data
+   podman run --rm \
+     --userns=keep-id \
+     -v /home/data/foundry/data:/app/data \
+     datafoundry-h2-migration
+
+   # Or mount to /data with explicit prefixes, JAVA_OPTS, and credentials
+   podman run --rm \
+     --userns=keep-id \
+     -e JAVA_OPTS="-Xms512m -Xmx4096m -Xss16m" \
+     -v /var/df/data:/data \
+     datafoundry-h2-migration /data/play /data/datafoundry --user myuser --password mypass
+   ```
+   - **SELinux (Fedora / RHEL / Rocky / Alma):** Append `:Z` to the volume mount (e.g., `-v /home/data/foundry/data:/app/data:Z`).
+   - **Rootful Podman (`sudo podman`):** Use `--user "$(id -u):$(id -g)"` instead of `--userns=keep-id`.
+   - If Data Foundry runs under a dedicated service user (e.g., `foundry`), ensure that user owns or can read/write the resulting `datafoundry.mv.db` file.
 
 #### What `tools/h2-migration/migrate_h2.sh` Does Automatically
 1. **Lock & Format Detection**: Verifies that no running process holds `play.mv.db` or `datafoundry.mv.db` open, and checks whether `data/datafoundry.mv.db` already exists in H2 2.x format (making the script safe and idempotent).
