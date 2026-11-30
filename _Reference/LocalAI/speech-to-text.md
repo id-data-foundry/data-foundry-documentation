@@ -85,7 +85,6 @@ The classic `soundToText` function acts as a backwards-compatible dispatcher:
 	
 	<!-- Add Local AI library scripts -->
 	<script src="/assets/javascripts/local-ai/latest/local-ai.min.js"></script>
-	<script src="/assets/javascripts/hark.bundle.js"></script>
 </head>
 <body>
 	<main class="container">
