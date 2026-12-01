@@ -27,6 +27,12 @@ layout: null
                 <!-- Navigation Links -->
                 <nav class="nav-links">
                     <a
+                        href="Tutorials/GettingStarted/index.html"
+                        class="nav-text-link"
+                    >
+                        Get Started
+                    </a>
+                    <a
                         href="https://github.com/id-data-foundry/data-foundry"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -71,9 +77,7 @@ layout: null
                         <span>GitHub</span>
                     </a>
                     <a
-                        href="/overview.html"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href="overview.html"
                         class="btn btn--primary"
                     >
                         <svg
@@ -378,7 +382,7 @@ layout: null
                                 >Yasmin Dwiputri</a
                             >
                             &amp;
-                            <a href="datahazards.com/">Data Hazards Project</a>
+                            <a href="https://datahazards.com/">Data Hazards Project</a>
                             /
                             <a
                                 href="https://betterimagesofai.org/images?artist=YasminDwiputri&title=SafetyPrecautions"
@@ -424,12 +428,152 @@ layout: null
             </section>
         </div>
 
+        <!-- Citation & Attribution -->
+        <div class="info-sections layout-container">
+            <section id="cite" class="info-card">
+                <div class="info-card__header">
+                    <h2 class="info-card__title">How to Cite Data Foundry</h2>
+                    <a
+                        href="https://doi.org/10.5281/zenodo.24689970"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="doi-badge"
+                    >
+                        <span class="doi-badge__label">DOI</span>
+                        <span class="doi-badge__value">10.5281/zenodo.24689970</span>
+                    </a>
+                </div>
+                <p class="info-card__lead">
+                    If you use Data Foundry in academic work, design research, or
+                    education, please cite the software archive on Zenodo:
+                </p>
+                <div class="bibtex-box">
+                    <div class="bibtex-box__toolbar">
+                        <span class="bibtex-box__lang">BibTeX</span>
+                        <button
+                            type="button"
+                            id="copy-bibtex-btn"
+                            class="copy-btn"
+                        >
+                            Copy BibTeX
+                        </button>
+                    </div>
+                    <pre><code id="bibtex-snippet">@software{funk_datafoundry,
+  author       = {Funk, Mathias and Chiang, Eden and van der Born, Eva and van Marle, Diede},
+  title        = {Data Foundry},
+  publisher    = {Zenodo},
+  version      = {1.0.0},
+  year         = {2026},
+  doi          = {10.5281/zenodo.24689970},
+  url          = {https://doi.org/10.5281/zenodo.24689970}
+}</code></pre>
+                </div>
+                <p class="info-card__meta">
+                    Machine-readable citation metadata is also available in
+                    <a
+                        href="https://github.com/id-data-foundry/data-foundry/blob/main/CITATION.cff"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >CITATION.cff</a
+                    >.
+                </p>
+            </section>
+
+            <section id="team-funding" class="info-card">
+                <h2 class="info-card__title">Team, Funding &amp; License</h2>
+                <p class="info-card__lead">
+                    Data Foundry was developed by
+                    <a
+                        href="https://orcid.org/0000-0001-5877-2802"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Mathias Funk</a
+                    >,
+                    <a
+                        href="https://orcid.org/0009-0008-1735-3300"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Eden Chiang</a
+                    >, Eva van der Born, and
+                    <a
+                        href="https://orcid.org/0009-0002-0513-2937"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Diede van Marle</a
+                    >
+                    since 2019, funded and supported by the Department of
+                    Industrial Design at Eindhoven University of Technology.
+                </p>
+                <p class="info-card__lead">
+                    The open-sourcing and finalisation of the platform has been
+                    made possible by
+                    <a
+                        href="https://doi.org/10.61686/WKVTQ62126"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >NWO under the TDCC-NES funding scheme</a
+                    >, as the
+                    <a
+                        href="https://www.nwo.nl/en/projects/icttdcc002003"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Open Design Data Infrastructure (ODeDaI)</a
+                    >
+                    project.
+                </p>
+                <p class="info-card__lead">
+                    Data Foundry is free and open-source software licensed under
+                    the
+                    <a
+                        href="https://www.gnu.org/licenses/agpl-3.0.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >GNU Affero General Public License v3.0 (AGPL-3.0)</a
+                    >.
+                    <a href="Learning/OpenSourceScience/LicenseIntro.html"
+                        >Read more about licenses</a
+                    >.
+                </p>
+            </section>
+        </div>
+
         <!-- Footer -->
         <footer class="site-footer">
-            <p>
-                Department of Industrial Design at Eindhoven University of
-                Technology (© 2019-2026)
-            </p>
+            <div class="site-footer__content layout-container">
+                <p>
+                    Department of Industrial Design at Eindhoven University of
+                    Technology (© 2019-2026)
+                </p>
+                <nav class="site-footer__links" aria-label="Footer links">
+                    <a
+                        href="https://www.gnu.org/licenses/agpl-3.0.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >AGPL-3.0 License</a
+                    >
+                    <a
+                        href="https://doi.org/10.5281/zenodo.24689970"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Zenodo DOI</a
+                    >
+                    <a
+                        href="https://github.com/id-data-foundry/data-foundry/releases"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Releases</a
+                    >
+                    <a
+                        href="https://github.com/id-data-foundry/data-foundry/blob/main/SECURITY.md"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Security Policy</a
+                    >
+                    <a href="mailto:info@data-foundry.net"
+                        >info@data-foundry.net</a
+                    >
+                </nav>
+            </div>
         </footer>
 
         <script>
@@ -516,6 +660,50 @@ layout: null
 
                 updateHeroSection();
                 setInterval(updateHeroSection, 7000);
+
+                const copyBibtexBtn =
+                    document.getElementById("copy-bibtex-btn");
+                const bibtexSnippet =
+                    document.getElementById("bibtex-snippet");
+                if (copyBibtexBtn && bibtexSnippet) {
+                    copyBibtexBtn.addEventListener("click", async () => {
+                        const text = bibtexSnippet.textContent || "";
+                        let copied = false;
+                        if (navigator.clipboard && window.isSecureContext) {
+                            try {
+                                await navigator.clipboard.writeText(text);
+                                copied = true;
+                            } catch (e) {
+                                copied = false;
+                            }
+                        }
+                        if (!copied) {
+                            const textarea = document.createElement("textarea");
+                            textarea.value = text;
+                            textarea.setAttribute("readonly", "");
+                            textarea.style.position = "fixed";
+                            textarea.style.opacity = "0";
+                            document.body.appendChild(textarea);
+                            textarea.select();
+                            try {
+                                copied = document.execCommand("copy");
+                            } catch (e) {
+                                copied = false;
+                            }
+                            document.body.removeChild(textarea);
+                        }
+                        if (copied) {
+                            copyBibtexBtn.textContent = "Copied!";
+                            copyBibtexBtn.classList.add("copy-btn--copied");
+                            setTimeout(() => {
+                                copyBibtexBtn.textContent = "Copy BibTeX";
+                                copyBibtexBtn.classList.remove(
+                                    "copy-btn--copied",
+                                );
+                            }, 2000);
+                        }
+                    });
+                }
             });
         </script>
         {% if site.external_footer_script %}

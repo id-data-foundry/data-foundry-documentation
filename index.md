@@ -33,7 +33,7 @@ Data Foundry is great for design education, especially when you would like to di
 
 ### Administrators and Developers
 
-There are useful pointers for [behind-the-scenes operations]({% link _Setup/Administrators/index.md %}) of Data Foundry such as how to install and start an instance, how to secure it and make backups, and how to support users in getting the most out of the platform. We are also looking for developers to contribute to the platform in terns of new features or improvements. You can find more information on [GitHub](https://github.com/data-foundry-id) and our [contributor guide](https://github.com/data-foundry-id/CONTRIBUTORS.md).
+There are useful pointers for [behind-the-scenes operations]({% link _Setup/Administrators/index.md %}) of Data Foundry such as how to install and start an instance, how to secure it and make backups, and how to support users in getting the most out of the platform. We are also looking for developers to contribute to the platform in terms of new features or improvements. You can find more information on [GitHub](https://github.com/id-data-foundry/data-foundry) and our [contributor guide](https://github.com/id-data-foundry/data-foundry/blob/main/CONTRIBUTING.md).
 
 
 ## Documentation overview
@@ -50,6 +50,25 @@ We follow the Diataxis framework which divide the information in a task-specific
 ## License
 
 Data Foundry has been licensed under the **GNU Affero General Public License V3**, this means that you can host Data Foundry for your institution freely. See the [GNU website](https://www.gnu.org/licenses/agpl-3.0.en.html) for more information on the license. [Or read more about licenses here.]({% link _Learning/OpenSourceScience/LicenseIntro.md %})
+
+
+## How to Cite
+
+If you use Data Foundry in academic work, design research, or education, please cite the software archive on Zenodo (DOI: [`10.5281/zenodo.24689970`](https://doi.org/10.5281/zenodo.24689970)):
+
+```bibtex
+@software{funk_datafoundry,
+  author       = {Funk, Mathias and Chiang, Eden and van der Born, Eva and van Marle, Diede},
+  title        = {Data Foundry},
+  publisher    = {Zenodo},
+  version      = {1.0.0},
+  year         = {2026},
+  doi          = {10.5281/zenodo.24689970},
+  url          = {https://doi.org/10.5281/zenodo.24689970}
+}
+```
+
+Machine-readable citation metadata is also available in [`CITATION.cff`](https://github.com/id-data-foundry/data-foundry/blob/main/CITATION.cff).
 
 
 ## Team
