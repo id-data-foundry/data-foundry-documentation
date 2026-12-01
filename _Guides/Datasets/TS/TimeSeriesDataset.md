@@ -10,7 +10,7 @@ has_children: true
 The IoT Dataset is one of the most common dataset in Data Foundry. It allows you to upload any type of time series data. For more information on the IoT dataset check out the [IoT Dataset documentation]({% link _Learning/Datasets/DatasetsOverview/iotdataset.md%}).
 
 {: .info}
-Before getting started with this guide, make sure you have followed [Tutorial 1]({% link _Tutorials/GettingStarted/MyFirstDataLogger.md%}), or are familiar with the basics of Data Foundry. You can also familiarize yourself by following the guide for [your specific client]({%link _Guides/Clients/index.md %}).
+Before getting started with this guide, make sure you have followed [Tutorial 1]({% link _Tutorials/GettingStarted/MyFirstDataLogger.md%}), or are familiar with the basics of Data Foundry. You can also familiarize yourself by following the guide for [your specific client]({%link _Guides/Clients/index.md %}). The `v1` Dataset Token API uses `/api/v1/datasets/iot/<DATASET-ID>` (legacy `/api/v1/datasets/ts/<DATASET-ID>` and `/datasets/ts/logFile/<DATASET-ID>` aliases remain supported for backwards compatibility).
 
 ## Upload data to the IoT Dataset
 
@@ -44,7 +44,7 @@ headers = {
 
 # Post request (with optional activity parameter)
 response = requests.post(
-    "{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/ts/<DATASET-ID>",
+    "{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/iot/<DATASET-ID>",
     headers=headers,
     json=data,
     params={"activity": "ACTIVITY"}
@@ -60,7 +60,7 @@ Before you get started, make sure you have created a dataset and obtained the `D
 ```js
 var data = { ... your data goes here ... }
 
-fetch('{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/ts/<DATASET-ID>?activity=ACTIVITY', {
+fetch('{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/iot/<DATASET-ID>?activity=ACTIVITY', {
     method: 'POST',
     mode: 'cors',
     cache: 'no-cache',
@@ -101,7 +101,7 @@ iot.data("temperature", 32).data("door", "closed").log();
 ### Command Line:
 
 ```bash
-curl -X POST -H "Content-Type: application/json" -H "api_token: <DATASET-TOKEN>" -H "source_id: <DEVICE_ID>" -d '{"Temperature":45,"RoomName":"living room"}' "{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/ts/<DATASET_ID>?activity=ACTIVITY"
+curl -X POST -H "Content-Type: application/json" -H "api_token: <DATASET-TOKEN>" -H "source_id: <DEVICE_ID>" -d '{"Temperature":45,"RoomName":"living room"}' "{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/iot/<DATASET_ID>?activity=ACTIVITY"
 ```
 
 ### Upload data in bulk to the IoT Dataset
@@ -130,7 +130,7 @@ If a record contains a `"timestamp"` field (in epoch milliseconds or seconds), D
 
 ##### Curl Command:
 ```bash
-curl -X POST -H "Content-Type: application/json" -H "api_token: <DATASET-TOKEN>" -H "source_id: <DEVICE_ID>" -d '[{"timestamp":1719379800000,"temperature":21.5},{"timestamp":1719379860000,"temperature":22.0}]' "{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/ts/<DATASET_ID>"
+curl -X POST -H "Content-Type: application/json" -H "api_token: <DATASET-TOKEN>" -H "source_id: <DEVICE_ID>" -d '[{"timestamp":1719379800000,"temperature":21.5},{"timestamp":1719379860000,"temperature":22.0}]' "{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/iot/<DATASET_ID>"
 ```
 
 #### Option 2: Upload a CSV File (Python example)
@@ -141,7 +141,7 @@ import requests
 
 # Define the filename and URL
 csvfilename = "./mycsvfile.csv"
-url = "{{ site.external_base_urls.datafoundryurl }}/datasets/ts/logFile/<DATASET_ID>"
+url = "{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/iot/<DATASET_ID>/csv"
 
 headers = {
     'Content-Type': 'text/plain',

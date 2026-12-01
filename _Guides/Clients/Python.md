@@ -30,7 +30,7 @@ Open the new IoT dataset and scroll down to the configuration examples. Click on
 import requests
 
 # API endpoint
-URL = "{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/ts/<dataset_id>"
+URL = "{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/iot/<dataset_id>"
 
 # headers with authentication token and source device ID
 headers = {

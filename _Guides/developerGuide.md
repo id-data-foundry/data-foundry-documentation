@@ -35,7 +35,7 @@ Data Foundry provides robust interfaces for synchronous logging, batch data retr
 Use standard HTTP requests for synchronous data operations. This is ideal for logging data from devices that wake up periodically, or for querying historical data for analysis.
 *   **Authentication & API Keys**: Secure your requests using project-level API tokens. Learn how to generate and configure API keys in the [API Access Guide]({% link _Reference/DFapi.md %}#api-access) and review instance security in [Authentication Configuration]({% link _Setup/Configuration/ConfiguringAuth.md %}).
 *   **Endpoints & Specifications**: Access endpoints for Datasets, Resources, and specific operations via the [Data Foundry Developer API]({% link _Reference/DFapi.md %}) and the [Participant API Reference]({% link _Reference/ParticipantAPI/index.md %}).
-*   **Interactive Swagger / OpenAPI**: When running a Data Foundry instance, explore and test the interactive OpenAPI documentation directly at `/docs`.
+*   **Interactive Swagger / OpenAPI**: When running a Data Foundry instance, explore and test the interactive `v2` Platform OpenAPI documentation at `/api/v2/docs/datafoundry.html` (or `/api/docs`). Dataset-scoped ingestion uses the `v1` Dataset Token API (`/api/v1/datasets/...`, see [Data Foundry Developer API]({% link _Reference/DFapi.md %})).
 
 ### OOCSI (Real-Time Streaming)
 For real-time applications, Data Foundry integrates with [OOCSI](https://oocsi.net), a high-performance, WebSocket-based messaging middleware.

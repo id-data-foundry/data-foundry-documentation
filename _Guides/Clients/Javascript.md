@@ -29,7 +29,7 @@ Open the new IoT dataset and scroll down to the configuration examples. Click on
 
 ```javascript
 var data = { ... your data goes here ... }
-fetch('{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/ts/13000?activity=ACTIVITY', {
+fetch('{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/iot/13000?activity=ACTIVITY', {
     method: 'POST',
     mode: 'cors',
     cache: 'no-cache',

@@ -27,9 +27,21 @@ Here is a step-by-step guide on how to enable API access for one or more of your
 
 All APIs work with the same API key. So, once you have generated a key for your project, you can use it with all available APIs.
 
+## API Tiers & Endpoint Overview
+
+Data Foundry exposes separate API surfaces depending on whether a request acts on behalf of a single dataset, a study participant, an AI model, or a user account:
+
+| API Surface | Base Path | Authentication | Purpose & Format |
+| :--- | :--- | :--- | :--- |
+| **Dataset Token API (`v1`)** | `/api/v1/datasets/...` | Per-dataset `api_token` header (from dataset *Configuration &rarr; HTTP data upload*) | Direct device/client ingestion & CRUD with flat JSON or `multipart/form-data`:<br>• IoT: `POST /api/v1/datasets/iot/<ID>` (and `/csv` for CSV batch; `/ts/` aliases supported)<br>• Files: `POST /api/v1/datasets/files/<ID>` (`/existing/` alias supported)<br>• Entity: `GET/POST/PUT/DELETE /api/v1/datasets/entity/<ID>`<br>• Media: `GET/POST/PUT /api/v1/datasets/media/<ID>` |
+| **Platform / User OpenAPI (`v2`)** | `/api/v2/...` | `X-API-Key` + `X-API-Token` headers (`V2UserApiAuth`) | User-scoped project, dataset, participant, device, cluster, wearable, and script management (documented in Swagger UI at `/api/v2/docs/datafoundry.html` or `/api/docs`). |
+| **Participant & Chatbot APIs (`v1`)** | `/api/v1/participation...`, `/api/v1/chatbots/...` | Participation token / Project API key | Hosted study participant sessions (`participation.js`, `anonymousParticipation.js`) and custom RAG chatbots. |
+| **Local AI API (`v1`)** | `/v1/...` | Project API key (`Authorization: Bearer <KEY>`) | OpenAI-compatible chat completions, embeddings/models, image generation/editing, STT, and TTS. |
+| **Unversioned Dataset Routes** | `/datasets/...` | Logged-in session cookie, `PUBLIC_ACCESS_TOKEN`, or `api_token` | Web UI routes, public CSV/JSON/file token downloads, and legacy aliases (e.g. `POST /datasets/ts/logFile/<ID>`). |
+
 ## API Reference
 
-The full API reference is available via the Swagger documentation on your Data Foundry instance.
+The full `v2` Platform OpenAPI specification is available interactively via **Swagger UI** at `/api/v2/docs/datafoundry.html` (or `/api/docs` on your Data Foundry instance).
 
 ### Chatbot API
 

@@ -52,7 +52,7 @@ Set up an IoT dataset to store the data into and also configure the HTTP POST op
     // update request content according to the target dataset in Data Foundry
     ajaxreq = new XMLHttpRequest();
     // set specific URL for sending with activity query parameter
-    ajaxreq.open("POST","{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/ts/929?activity=ACTIVITY");
+    ajaxreq.open("POST","{{ site.external_base_urls.datafoundryurl }}/api/v1/datasets/iot/929?activity=ACTIVITY");
     ajaxreq.setRequestHeader("Content-Type" , "application/json");
     ajaxreq.setRequestHeader("api_token", "Q2R4eXlGVHgvdkExTFlYcUJrL01XeklLVEdIKy9BNlZxVTZTc2Z2dWFNTT0=");
     ajaxreq.setRequestHeader("source_id", "dc0046f6309644c56");
