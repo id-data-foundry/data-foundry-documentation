@@ -385,12 +385,14 @@ a {
 
 .feature-image {
   width: 100%;
-  height: calc(var(--space-unit) * 72);
+  height: auto;
+  aspect-ratio: 16 / 9;
   max-width: 28rem;
-  object-fit: cover;
-  object-top: top;
+  object-fit: contain;
+  background-color: var(--bg-white);
   border-radius: var(--radius-default);
-  box-shadow: var(--shadow-default);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
 }
 
 .feature-image-caption {

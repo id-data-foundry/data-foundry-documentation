@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Fair Principles
+title: FAIR Principles
 parent: Open Source and Science
 has_children: true
 has_toc: true
