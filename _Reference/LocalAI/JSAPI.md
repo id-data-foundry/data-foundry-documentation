@@ -142,7 +142,7 @@ The `chatbot` function is an asynchronous JavaScript function designed to intera
 
 **Parameters:**
 
-- *`api_token` (string, required)*: The Project API key for authentication.
+- *`api_token` (string, required)*: The Project API key (from **Project &raquo; Edit &rarr; Project API access**) for authenticating chat requests.
 - *`chatbotId` (number/string, required)*: The unique ID of the chatbot dataset.
 - *`message` (string, required)*: The user's input message to send to the chatbot.
 - *`conversationId` (string, optional)*: A UUID to continue an existing conversation. If provided, the chatbot will retrieve previous messages from the server's cache.

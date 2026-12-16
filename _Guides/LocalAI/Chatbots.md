@@ -214,13 +214,16 @@ Before sharing your bot, open the **Test Bot** page (`/tools/chatbots/:id/test`)
 
 ## 7. Programmatic Access (API)
 
-Both Standard and Agentic chatbots can be queried programmatically via the Data Foundry REST API.
+Both Standard and Agentic chatbots can be queried—and their knowledge bases updated—programmatically via the Data Foundry REST API. Each operation uses its own token:
 
-* **Endpoint:** `POST /api/v1/chatbots/:id/chat`
-* **Format:** OpenAI-compatible JSON payload (`message`, `conversationId`).
-* **Session Continuity:** Supplying a consistent `conversationId` allows the agentic engine to maintain multi-turn context and memory across API requests.
+* **Chat Endpoint:** `POST /api/v1/chatbots/:id/chat`
+  * **Token:** Your **Project API Key** (`df-...`) from **Project &raquo; Edit &rarr; Project API access** (or a Study Participation Token on public bots).
+  * **Format:** OpenAI-compatible JSON payload (`message`, `conversationId`, optional `user`). Supplying a consistent `conversationId` preserves multi-turn context and memory across API requests.
+* **Knowledge Base File Upload Endpoint:** `POST /api/v1/chatbots/:id/file`
+  * **Token:** The chatbot's **Dataset Upload API Token**, generated on the chatbot's **🔌 API Integration** tab under **Knowledge Base Upload API Token** (disabled by default until generated). Project API Keys cannot upload files.
+  * **Format:** `multipart/form-data` with `file` (`.pdf`, `.md`, or `.txt`) and optional `description`.
 
-For code examples in cURL and JavaScript, see the **[Chatbot API Reference]({% link _Reference/LocalAI/chatbotAPI.md %})**.
+For cURL, Python, and JavaScript examples, see the **[Chatbot API Reference]({% link _Reference/LocalAI/chatbotAPI.md %})**.
 
 ---
 

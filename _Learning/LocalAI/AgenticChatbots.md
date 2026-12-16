@@ -145,6 +145,9 @@ Data Foundry supports four ways for people or apps to talk to your chatbot. Pers
 | **Chatbot API with a Study Participation Token** | Yes | **No** | Participation tokens are not supported for user memory yet (and cannot override `user`). |
 | **Chatbot API with a Dataset API Token (no `user` field)** | Yes | **No** | Without a `user` field, the token has no individual user identity, so memory is disabled. |
 
+{: .info}
+**Uploading knowledge base files via API:** Programmatic uploads (`POST /api/v1/chatbots/:id/file`) require the chatbot's dedicated **Dataset Upload API Token** (generated on the chatbot's **🔌 API Integration** tab)—Project API Keys and Study Participation Tokens cannot upload files.
+
 See the **[Chatbot API Reference]({% link _Reference/LocalAI/chatbotAPI.md %})** for request examples.
 
 ---

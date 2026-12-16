@@ -25,7 +25,7 @@ Here is a step-by-step guide on how to enable API access for one or more of your
 6. Add a new script or open an existing script in the project.
 7. Try a few of the examples below, using the copied API key for `<API-KEY>`.
 
-All APIs work with the same API key. So, once you have generated a key for your project, you can use it with all available APIs.
+The **Project API Key** (`df-...`) generated on **Project &raquo; Edit &rarr; Project API access** authenticates Local AI endpoints (`/v1/...`) and chatbot chat requests (`/api/v1/chatbots/:id/chat`). Other API surfaces use their own scoped tokens (for example, dataset endpoints and chatbot knowledge base uploads `/api/v1/chatbots/:id/file` require a per-dataset `api_token`, and `/api/v2/...` uses user `X-API-Key` + `X-API-Token` headers), as summarized below:
 
 ## API Tiers & Endpoint Overview
 
@@ -35,7 +35,7 @@ Data Foundry exposes separate API surfaces depending on whether a request acts o
 | :--- | :--- | :--- | :--- |
 | **Dataset Token API (`v1`)** | `/api/v1/datasets/...` | Per-dataset `api_token` header (from dataset *Configuration &rarr; HTTP data upload*) | Direct device/client ingestion & CRUD with flat JSON or `multipart/form-data`:<br>• IoT: `POST /api/v1/datasets/iot/<ID>` (and `/csv` for CSV batch; `/ts/` aliases supported)<br>• Files: `POST /api/v1/datasets/files/<ID>` (`/existing/` alias supported)<br>• Entity: `GET/POST/PUT/DELETE /api/v1/datasets/entity/<ID>`<br>• Media: `GET/POST/PUT /api/v1/datasets/media/<ID>` |
 | **Platform / User OpenAPI (`v2`)** | `/api/v2/...` | `X-API-Key` + `X-API-Token` headers (`V2UserApiAuth`) | User-scoped project, dataset, participant, device, cluster, wearable, and script management (documented in Swagger UI at `/api/v2/docs/datafoundry.html` or `/api/docs`). |
-| **Participant & Chatbot APIs (`v1`)** | `/api/v1/participation...`, `/api/v1/chatbots/...` | Participation token / Project API key | Hosted study participant sessions (`participation.js`, `anonymousParticipation.js`) and custom RAG chatbots. |
+| **Participant & Chatbot APIs (`v1`)** | `/api/v1/participation...`, `/api/v1/chatbots/...` | Chat: Project API key (from *Project &raquo; Edit*) or Participation token<br>KB file upload (`/file`): Chatbot Dataset Upload API Token (from *Chatbot &rarr; API Integration*) | Hosted study participant sessions (`participation.js`, `anonymousParticipation.js`) and custom RAG chatbots (`/chat` and `/file`). |
 | **Local AI API (`v1`)** | `/v1/...` | Project API key (`Authorization: Bearer <KEY>`) | OpenAI-compatible chat completions, embeddings/models, image generation/editing, STT, and TTS. |
 | **Unversioned Dataset Routes** | `/datasets/...` | Logged-in session cookie, `PUBLIC_ACCESS_TOKEN`, or `api_token` | Web UI routes, public CSV/JSON/file token downloads, and legacy aliases (e.g. `POST /datasets/ts/logFile/<ID>`). |
 
@@ -47,4 +47,4 @@ The full `v2` Platform OpenAPI specification is available interactively via **Sw
 
 The Chatbot API provides access to custom chatbots you have designed in Data Foundry. These bots can be configured with specific instructions and their own knowledge base (RAG).
 
-*   **[Chatbot API Specification]({% link _Reference/LocalAI/AIAPI.md %}#chatbot-api)**
+*   **[Chatbot API Specification]({% link _Reference/LocalAI/chatbotAPI.md %})**

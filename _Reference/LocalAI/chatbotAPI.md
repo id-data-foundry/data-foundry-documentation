@@ -7,13 +7,28 @@ has_toc: true
 ---
 # Chatbot API
 
-The Chatbot API provides programmatic access to your custom chatbots—supporting both **Standard** and **Agentic** engines, on-demand document knowledge retrieval, and persistent user memory. It uses an OpenAI-compatible request and response format.
+The Chatbot API provides programmatic access to your custom chatbots—supporting both **Standard** and **Agentic** engines, on-demand document knowledge retrieval, persistent user memory, and programmatic knowledge base file uploads.
+
+### Token Types at a Glance
+
+The Chatbot API uses **two different tokens** depending on whether you are sending chat messages or uploading knowledge base documents:
+
+| Endpoint | Purpose | Required Token & Where to Find It | Notes |
+| :--- | :--- | :--- | :--- |
+| `POST /api/v1/chatbots/:id/chat` | Send chat messages | **Project API Key** (`df-...`) from **Project >> Edit &rarr; Project API access** | Recommended for server-side apps; supports `user` isolation & memory. (Also accepts a **Study Participation Token** on public chatbots, or the **Dataset Upload API Token**.) |
+| `POST /api/v1/chatbots/:id/file` | Upload knowledge base documents (`.pdf`, `.md`, `.txt`) | **Dataset Upload API Token** (`api_token`) from **Chatbot &rarr; 🔌 API Integration &rarr; Knowledge Base Upload API Token** | Disabled by default until generated. (Also accepts a personal **User API access token** from **User &rarr; API Access** for project editors.) **Project API Keys and Study Participation Tokens are rejected (`401 Unauthorized`).** |
+
+---
+
+## Chat API
 
 **Endpoint:** `POST /api/v1/chatbots/:id/chat`
 
+Uses an OpenAI-compatible request and response format.
+
 ### Authentication
 
-Use your **Project API Key** as a Bearer token in the Authorization header.
+Generate and copy your **Project API Key** (`df-...`) on your project's **Edit** page under **Project API access**, and send it as a Bearer token in the `Authorization` header (never expose Project API Keys in browser JavaScript):
 
 ```bash
 Authorization: Bearer df-abcdef1234567890...
@@ -134,3 +149,87 @@ curl -X POST -H 'Content-Type: application/json' \
   ]
 }
 ```
+
+---
+
+## Upload Knowledge Base File API
+
+Upload reference documents (`.pdf`, `.md`, `.txt`) directly to a chatbot's knowledge base so they are automatically indexed for retrieval (`search_knowledge_base` / RAG).
+
+**Endpoint:** `POST /api/v1/chatbots/:id/file`
+
+### Authentication
+
+This endpoint requires the chatbot's **Dataset Upload API Token** (which is disabled by default until generated). You can generate, reveal, copy, regenerate, or revoke it on the chatbot configuration page under **🔌 API Integration &rarr; Knowledge Base Upload API Token**.
+
+Send the token in either header:
+- `Authorization: Bearer YOUR_UPLOAD_TOKEN`
+- `api_token: YOUR_UPLOAD_TOKEN`
+
+{: .warning}
+**Project API Keys (`df-...`) and Study Participation Tokens cannot upload files** to a chatbot's knowledge base and will return `401 Unauthorized`.
+
+### Request Format (`multipart/form-data`)
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `file` | File | **Required**. One or more document files (`.pdf`, `.md`, or `.txt`). |
+| `description` | String | **Optional**. Short description stored with the uploaded file record. |
+
+### Example Request (cURL)
+
+```bash
+curl -X POST "{{ site.external_base_urls.datafoundryurl }}/api/v1/chatbots/<CHATBOT_ID>/file" \
+  -H "Authorization: Bearer YOUR_UPLOAD_TOKEN" \
+  -F "file=@/path/to/document.md" \
+  -F "description=My document"
+```
+
+### Example Request (Python)
+
+```python
+import requests
+
+url = "{{ site.external_base_urls.datafoundryurl }}/api/v1/chatbots/<CHATBOT_ID>/file"
+headers = {"Authorization": "Bearer YOUR_UPLOAD_TOKEN"}
+files = {"file": open("document.md", "rb")}
+data = {"description": "My document"}
+
+response = requests.post(url, headers=headers, files=files, data=data)
+response.raise_for_status()
+print(response.json())
+```
+
+### Example Request (JavaScript)
+
+```javascript
+const formData = new FormData();
+formData.append("file", fileInput.files[0]);
+formData.append("description", "My document");
+
+fetch("{{ site.external_base_urls.datafoundryurl }}/api/v1/chatbots/<CHATBOT_ID>/file", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer YOUR_UPLOAD_TOKEN"
+  },
+  body: formData
+})
+  .then((res) => res.json())
+  .then(console.log);
+```
+
+### Example Response
+
+```json
+{
+  "status": "success",
+  "files_uploaded": 1
+}
+```
+
+### Error Responses
+
+* `400 Bad Request`: Missing multipart form data, no files provided, unsupported/invalid file, or target dataset is not a Files/Chatbot dataset.
+* `401 Unauthorized`: Missing/invalid upload token, or a Project API Key / Study Participation Token was supplied instead of a Dataset Upload API Token.
+* `403 Forbidden`: Dataset is inactive or archived.
+* `404 Not Found`: Chatbot dataset not found.
