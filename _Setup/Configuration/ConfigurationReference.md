@@ -28,6 +28,7 @@ This page provides a complete key-by-key reference for `conf/application.conf` (
 
 | Key | Type | Default / Example | Description |
 | :--- | :--- | :--- | :--- |
+| `df.instance_name` | String | `""` (optional) | Optional label identifying this instance (shown on the login page and as `Node: <name>` in the footer). Falls back to `df.links.organization` when empty, and is hidden when neither is configured. |
 | `df.links.organization` | String | `"Example Organization"` | Display name of your institution or organization. |
 | `df.links.about` | String | `"https://example.com/about"` | URL for the About page linked in the footer. |
 | `df.links.contact` | String | `"https://example.com/contact"` | URL for the Contact page linked in the footer. |

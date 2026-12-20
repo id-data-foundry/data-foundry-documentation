@@ -176,6 +176,9 @@ Send the token in either header:
 | `file` | File | **Required**. One or more document files (`.pdf`, `.md`, or `.txt`). |
 | `description` | String | **Optional**. Short description stored with the uploaded file record. |
 
+{: .note}
+If the embeddings backend is unavailable or returns incomplete vectors during upload, the file is still stored and the upload succeeds, while vector index (`.idx`) generation is skipped with a warning in the server logs.
+
 ### Example Request (cURL)
 
 ```bash

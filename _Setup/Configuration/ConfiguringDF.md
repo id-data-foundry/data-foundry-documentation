@@ -66,6 +66,10 @@ You can customize the footer links, support links, and organization branding to 
 
 ```hocon
 df {
+    # Optional instance label shown on the login page and in the footer ("Node: <name>")
+    # Falls back to df.links.organization when omitted or empty
+    instance_name = "Main Campus"
+
     links {
         organization = "Your Organization Name"
         about = "https://your-org.edu/about"
